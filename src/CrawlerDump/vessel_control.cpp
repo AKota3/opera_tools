@@ -90,7 +90,7 @@ void VesselControl::joint_state_callback(const sensor_msgs::msg::JointState::Sha
     if (msg->name[i] == controlled_joint_) {
       if (i < msg->position.size() && std::isfinite(msg->position[i])) {
         std::lock_guard<std::mutex> lk(mtx_);
-        latest_vessel_joint_pos_ = msg->position[i];
+        latest_vessel_joint_pos_ = -1 * msg->position[i];
       }
       return;
     }
@@ -125,7 +125,7 @@ void VesselControl::execute(const std::shared_ptr<GoalHandle> goal_handle)
   // } else {
   //   cmd.effort = {goal->effort};
   // }
-  cmd.position = {target_angle};
+  cmd.position = {-target_angle};
 
   rclcpp::Rate rate(loop_hz_);
   const auto start = this->now();
